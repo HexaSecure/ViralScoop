@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViralScoop — Automate Your Content Empire</title>
+<meta name="description" content="ViralScoop automates content discovery, AI article generation, and publishing. Scrape viral posts from Facebook, Pinterest & the web, generate articles with AI, and publish on autopilot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══ RESET & BASE ═══ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: #07070f; color: #e0e0ee;
+  line-height: 1.6; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+/* ═══ ANIMATED GRADIENT MESH BG ═══ */
+.mesh-bg {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: #07070f;
+}
+.mesh-bg::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(120,50,255,.15), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 50%, rgba(236,72,153,.1), transparent),
+    radial-gradient(ellipse 50% 50% at 10% 80%, rgba(59,130,246,.08), transparent);
+  animation: meshShift 12s ease-in-out infinite alternate;
+}
+.mesh-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 50% 60% at 20% 30%, rgba(168,85,247,.08), transparent),
+    radial-gradient(ellipse 40% 50% at 70% 70%, rgba(236,72,153,.06), transparent);
+  animation: meshShift 16s ease-in-out infinite alternate-reverse;
+}
+@keyframes meshShift {
+  0% { transform: scale(1) rotate(0deg); opacity: .8; }
+  50% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-1deg); opacity: .9; }
+}
+#starfield {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+}
+
+/* ═══ CONTAINER ═══ */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* ═══ NAV ═══ */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(7,7,15,.85); backdrop-filter: blur(20px) saturate(1.8);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  padding: 0 24px; height: 64px;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-inner {
+  max-width: 1200px; width: 100%;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+.nav-logo span { background: linear-gradient(135deg, #a855f7, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-links { display: flex; gap: 32px; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.5); }
+.nav-links a:hover { color: #fff; }
+.nav-cta {
+  padding: 8px 20px; border-radius: 8px; font-weight: 600; font-size: 13px;
+  background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff;
+  transition: transform .2s, box-shadow .2s; border: none; cursor: pointer;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(168,85,247,.3); }
+
+/* ═══ HERO ═══ */
+.hero {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 120px 24px 80px; position: relative;
+}
+/* Logo glow rings */
+.hero-logo-wrap {
+  position: relative; display: inline-block; margin: 0 auto 32px;
+}
+.hero-logo-wrap::before, .hero-logo-wrap::after {
+  content: ''; position: absolute; border-radius: 50%;
+  border: 1px solid rgba(168,85,247,.15);
+  animation: pulseRing 4s ease-in-out infinite;
+}
+.hero-logo-wrap::before {
+  inset: -20px; border-color: rgba(168,85,247,.2);
+  animation-delay: 0s;
+}
+.hero-logo-wrap::after {
+  inset: -45px; border-color: rgba(236,72,153,.1);
+  animation-delay: 1.5s;
+}
+.ring-3 {
+  position: absolute; inset: -75px; border-radius: 50%;
+  border: 1px solid rgba(120,50,255,.06);
+  animation: pulseRing 4s ease-in-out infinite; animation-delay: 3s;
+  pointer-events: none;
+}
+@keyframes pulseRing {
+  0%,100% { transform: scale(1); opacity: .4; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+/* Floating particles */
+.particle {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: rgba(168,85,247,.2); filter: blur(1px);
+  animation: particleFloat linear infinite;
+}
+@keyframes particleFloat {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 100px; font-size: 12px; font-weight: 600;
+  background: rgba(168,85,247,.1); border: 1px solid rgba(168,85,247,.2); color: #c084fc;
+  margin-bottom: 24px; letter-spacing: .03em;
+}
+.hero-badge::before { content: '🚀'; }
+.hero h1 {
+  font-size: clamp(40px, 6vw, 72px); font-weight: 900; line-height: 1.05;
+  letter-spacing: -.03em; margin-bottom: 20px;
+}
+.hero h1 .grad {
+  background: linear-gradient(135deg, #a855f7 0%, #ec4899 40%, #f97316 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p {
+  font-size: 18px; color: rgba(255,255,255,.5); max-width: 600px; margin: 0 auto 40px;
+  line-height: 1.7;
+}
+.hero-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.btn-primary {
+  padding: 14px 32px; border-radius: 12px; font-weight: 700; font-size: 15px;
+  background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff;
+  border: none; cursor: pointer; transition: all .25s;
+  box-shadow: 0 4px 20px rgba(168,85,247,.25);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(168,85,247,.4); }
+.btn-secondary {
+  padding: 14px 32px; border-radius: 12px; font-weight: 600; font-size: 15px;
+  background: rgba(255,255,255,.05); color: #ccc; border: 1px solid rgba(255,255,255,.1);
+  cursor: pointer; transition: all .25s;
+}
+.btn-secondary:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+/* Hero glow orbs */
+.hero::before {
+  content: ''; position: absolute; width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(168,85,247,.18), transparent 70%);
+  top: 5%; left: -15%; animation: float 8s ease-in-out infinite;
+}
+.hero::after {
+  content: ''; position: absolute; width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(236,72,153,.14), transparent 70%);
+  bottom: 5%; right: -10%; animation: float 10s ease-in-out infinite reverse;
+}
+@keyframes float { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-40px) scale(1.05)} }
+
+/* ═══ STATS BAR ═══ */
+.stats {
+  display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+  padding: 60px 24px;
+  max-width: 1000px; margin: 0 auto;
+}
+.stat {
+  flex: 1; min-width: 180px; text-align: center;
+  padding: 28px 20px; border-radius: 16px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.06);
+  backdrop-filter: blur(10px);
+  transition: all .3s;
+}
+.stat:hover {
+  border-color: rgba(168,85,247,.2);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,.3);
+}
+.stat-icon {
+  font-size: 28px; margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px; border-radius: 14px; margin: 0 auto 14px;
+  background: linear-gradient(135deg, rgba(168,85,247,.1), rgba(236,72,153,.06));
+  border: 1px solid rgba(168,85,247,.12);
+}
+.stat-num {
+  font-size: 28px; font-weight: 800;
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-label { font-size: 12px; color: rgba(255,255,255,.4); margin-top: 4px; font-weight: 500; letter-spacing: .03em; }
+
+/* ═══ SECTION STYLING ═══ */
+section { padding: 100px 0; }
+.section-label {
+  font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: #a855f7; margin-bottom: 12px; text-align: center;
+}
+.section-title {
+  font-size: clamp(28px, 4vw, 44px); font-weight: 800; text-align: center;
+  letter-spacing: -.02em; margin-bottom: 16px;
+}
+.section-sub {
+  font-size: 16px; color: rgba(255,255,255,.45); text-align: center;
+  max-width: 550px; margin: 0 auto 60px;
+}
+
+/* ═══ FEATURES ═══ */
+.features-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+.feature-card {
+  background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06);
+  border-radius: 16px; padding: 32px; transition: all .3s;
+  position: relative; overflow: hidden;
+}
+.feature-card:hover {
+  border-color: rgba(168,85,247,.2); transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+.feature-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(168,85,247,.4), transparent);
+  opacity: 0; transition: opacity .3s;
+}
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  font-size: 24px; margin-bottom: 20px;
+  background: linear-gradient(135deg, rgba(168,85,247,.12), rgba(236,72,153,.08));
+  border: 1px solid rgba(168,85,247,.15);
+}
+.feature-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.feature-card p { font-size: 14px; color: rgba(255,255,255,.45); line-height: 1.6; }
+
+/* ═══ HOW IT WORKS ═══ */
+.steps {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px; margin-top: 60px; counter-reset: step;
+}
+.step {
+  text-align: center; padding: 32px 20px; border-radius: 16px;
+  background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.05);
+  position: relative; counter-increment: step;
+}
+.step::before {
+  content: counter(step); display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%; margin: 0 auto 16px;
+  background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff;
+  font-weight: 800; font-size: 16px;
+}
+.step h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.step p { font-size: 13px; color: rgba(255,255,255,.4); }
+
+/* ═══ PRICING ═══ */
+.pricing-toggle {
+  display: flex; justify-content: center; gap: 0; margin-bottom: 48px;
+  background: rgba(255,255,255,.04); border-radius: 12px; padding: 4px;
+  width: fit-content; margin-left: auto; margin-right: auto;
+  border: 1px solid rgba(255,255,255,.06);
+}
+.pricing-toggle button {
+  padding: 10px 24px; border: none; border-radius: 10px; font-size: 14px;
+  font-weight: 600; color: rgba(255,255,255,.5); background: transparent;
+  cursor: pointer; transition: all .25s; font-family: inherit;
+}
+.pricing-toggle button.active {
+  background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff;
+  box-shadow: 0 4px 20px rgba(168,85,247,.3);
+}
+.pricing-toggle button:hover:not(.active) { color: #fff; }
+.pricing-save {
+  font-size: 11px; background: rgba(16,185,129,.15); color: #34d399;
+  padding: 2px 8px; border-radius: 4px; margin-left: 6px; font-weight: 700;
+}
+
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px; align-items: start;
+}
+.price-card {
+  background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06);
+  border-radius: 20px; padding: 36px 28px; position: relative; transition: all .3s;
+}
+.price-card:hover { border-color: rgba(168,85,247,.15); transform: translateY(-4px); }
+.price-card.popular {
+  border-color: rgba(168,85,247,.3);
+  background: linear-gradient(175deg, rgba(168,85,247,.08), rgba(236,72,153,.04), rgba(255,255,255,.02));
+  box-shadow: 0 0 60px rgba(168,85,247,.08);
+}
+.price-card.popular::before {
+  content: '⭐ Most Popular'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff;
+  padding: 4px 16px; border-radius: 100px; font-size: 12px; font-weight: 700;
+}
+.price-plan { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.5); margin-bottom: 8px; }
+.price-amount {
+  font-size: 48px; font-weight: 900; margin-bottom: 4px; letter-spacing: -.03em;
+}
+.price-amount .currency { font-size: 24px; vertical-align: top; color: rgba(255,255,255,.5); margin-right: 2px; }
+.price-amount .period { font-size: 16px; font-weight: 400; color: rgba(255,255,255,.3); }
+.price-desc { font-size: 13px; color: rgba(255,255,255,.35); margin-bottom: 24px; }
+.price-features { list-style: none; margin-bottom: 28px; }
+.price-features li {
+  padding: 8px 0; font-size: 14px; color: rgba(255,255,255,.6);
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  display: flex; align-items: center; gap: 10px;
+}
+.price-features li::before { content: '✓'; color: #10b981; font-weight: 700; }
+.price-features li.disabled { color: rgba(255,255,255,.2); }
+.price-features li.disabled::before { content: '✗'; color: rgba(255,255,255,.15); }
+.price-btn {
+  width: 100%; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 14px;
+  border: none; cursor: pointer; transition: all .25s; font-family: inherit;
+}
+.price-card.popular .price-btn {
+  background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff;
+  box-shadow: 0 4px 20px rgba(168,85,247,.25);
+}
+.price-card.popular .price-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(168,85,247,.4); }
+.price-card:not(.popular) .price-btn {
+  background: rgba(255,255,255,.06); color: #ccc; border: 1px solid rgba(255,255,255,.1);
+}
+.price-card:not(.popular) .price-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+/* ═══ FAQ ═══ */
+.faq-list { max-width: 700px; margin: 0 auto; }
+.faq-item {
+  border-bottom: 1px solid rgba(255,255,255,.06); overflow: hidden;
+}
+.faq-q {
+  width: 100%; padding: 20px 0; font-size: 15px; font-weight: 600;
+  color: #e0e0ee; background: none; border: none; cursor: pointer;
+  text-align: left; font-family: inherit;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.faq-q:hover { color: #fff; }
+.faq-q::after { content: '+'; font-size: 22px; color: rgba(255,255,255,.3); transition: transform .3s; }
+.faq-item.open .faq-q::after { transform: rotate(45deg); color: #a855f7; }
+.faq-a {
+  max-height: 0; overflow: hidden; transition: max-height .3s ease, padding .3s;
+  font-size: 14px; color: rgba(255,255,255,.45); line-height: 1.7;
+}
+.faq-item.open .faq-a { max-height: 200px; padding-bottom: 20px; }
+
+/* ═══ CTA ═══ */
+.cta-section {
+  text-align: center; padding: 100px 24px;
+  background: linear-gradient(180deg, transparent, rgba(168,85,247,.04), transparent);
+}
+.cta-section h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; margin-bottom: 16px; }
+.cta-section p { color: rgba(255,255,255,.45); margin-bottom: 32px; }
+
+/* ═══ CONTACT ═══ */
+.contact-card {
+  background: rgba(255,255,255,.03); backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.06); border-radius: 20px;
+  padding: 36px 24px; text-align: center;
+  transition: all .35s cubic-bezier(.4,0,.2,1); position: relative; overflow: hidden;
+  cursor: default;
+}
+.contact-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: 20px; padding: 1px;
+  background: linear-gradient(135deg, rgba(168,85,247,.3), rgba(236,72,153,.1), transparent);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity .35s;
+}
+.contact-card:hover { transform: translateY(-6px); border-color: rgba(168,85,247,.2); }
+.contact-card:hover::before { opacity: 1; }
+.contact-icon {
+  width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .3s, box-shadow .3s;
+}
+.contact-card:hover .contact-icon { transform: scale(1.1); box-shadow: 0 8px 30px rgba(168,85,247,.15); }
+a.contact-card { cursor: pointer; }
+a.contact-card:hover { border-color: rgba(168,85,247,.4); box-shadow: 0 12px 40px rgba(168,85,247,.1); }
+
+/* ═══ FOOTER ═══ */
+.footer {
+  border-top: 1px solid rgba(255,255,255,.05); padding: 40px 24px;
+  text-align: center; font-size: 13px; color: rgba(255,255,255,.3);
+}
+.footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 16px; }
+.footer-links a:hover { color: #a855f7; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: 1fr; }
+  .stats { gap: 24px; }
+}
+
+/* ═══ ANIMATIONS ═══ */
+.fade-in {
+  opacity: 0; transform: translateY(30px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="mesh-bg"></div>
+<canvas id="starfield"></canvas>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo"><img src="logo.png" alt="ViralScoop" style="width:40px;height:40px;border-radius:10px;"> <span>ViralScoop</span></div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a href="#pricing" class="nav-cta">Get Started →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <!-- Floating particles -->
+  <div class="particle" style="width:4px;height:4px;left:10%;bottom:0;animation-duration:12s;"></div>
+  <div class="particle" style="width:3px;height:3px;left:25%;bottom:0;animation-duration:18s;animation-delay:2s;background:rgba(236,72,153,.2);"></div>
+  <div class="particle" style="width:5px;height:5px;left:45%;bottom:0;animation-duration:14s;animation-delay:5s;"></div>
+  <div class="particle" style="width:3px;height:3px;left:65%;bottom:0;animation-duration:20s;animation-delay:1s;background:rgba(59,130,246,.2);"></div>
+  <div class="particle" style="width:4px;height:4px;left:80%;bottom:0;animation-duration:16s;animation-delay:7s;background:rgba(236,72,153,.15);"></div>
+  <div class="particle" style="width:2px;height:2px;left:35%;bottom:0;animation-duration:22s;animation-delay:3s;"></div>
+  <div class="particle" style="width:3px;height:3px;left:55%;bottom:0;animation-duration:15s;animation-delay:9s;background:rgba(120,50,255,.15);"></div>
+  <div class="particle" style="width:4px;height:4px;left:90%;bottom:0;animation-duration:19s;animation-delay:4s;"></div>
+
+  <div style="position:relative; z-index:1;">
+    <div class="hero-logo-wrap">
+      <div class="ring-3"></div>
+      <img src="logo.png" alt="ViralScoop" style="width:220px;height:220px;border-radius:32px;box-shadow:0 16px 60px rgba(168,85,247,.4);position:relative;z-index:1;">
+    </div>
+    <h1>Automate Your<br><span class="grad">Content Empire</span></h1>
+    <p>Discover viral content from Facebook, Pinterest & the web. Generate AI articles in seconds. Publish on autopilot. All from one beautiful desktop app.</p>
+    <div class="hero-buttons">
+      <a href="#pricing" class="btn-primary">Get Started →</a>
+      <a href="#features" class="btn-secondary">See Features</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-icon">🔍</div><div class="stat-num">3</div><div class="stat-label">Scrapers Built-In</div></div>
+  <div class="stat"><div class="stat-icon">🤖</div><div class="stat-num">AI</div><div class="stat-label">Article Generation</div></div>
+  <div class="stat"><div class="stat-icon">⚡</div><div class="stat-num">∞</div><div class="stat-label">Content Pipeline</div></div>
+  <div class="stat"><div class="stat-icon">🚀</div><div class="stat-num">24/7</div><div class="stat-label">Auto Publishing</div></div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="section-label">Features</div>
+    <h2 class="section-title">Everything You Need</h2>
+    <p class="section-sub">One app to discover, create, and publish content at scale.</p>
+
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="feature-icon">📘</div>
+        <h3>Facebook Scanner</h3>
+        <p>Scan Facebook pages for viral posts with external links. Filter by shares, likes, and engagement to find winners.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">📌</div>
+        <h3>Pinterest Scraper</h3>
+        <p>Extract trending pins with destination links. Discover content ideas from the world's visual search engine.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">🌐</div>
+        <h3>Web Scraper</h3>
+        <p>Deep-dive into any website. Extract articles, links, and content from across the web automatically.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">🤖</div>
+        <h3>AI Pipeline</h3>
+        <p>Transform scraped content into unique, SEO-optimized articles using multiple AI providers. One click, full articles.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">📋</div>
+        <h3>Smart Queue</h3>
+        <p>Schedule and manage your content queue. Set delays, priorities, and let the system handle the rest.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">🚀</div>
+        <h3>Auto Publisher</h3>
+        <p>Publish directly to WordPress and Pinterest. Set it and forget it — your content goes live automatically.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" style="background: rgba(255,255,255,.01);">
+  <div class="container">
+    <div class="section-label">How It Works</div>
+    <h2 class="section-title">From Zero to Published in 4 Steps</h2>
+    <p class="section-sub">ViralScoop handles the entire content workflow.</p>
+
+    <div class="steps">
+      <div class="step fade-in">
+        <h4>Discover</h4>
+        <p>Scan Facebook, Pinterest, or any website for viral, trending content with high engagement.</p>
+      </div>
+      <div class="step fade-in">
+        <h4>Generate</h4>
+        <p>Feed scraped content into the AI pipeline. Get unique, SEO-optimized articles in seconds.</p>
+      </div>
+      <div class="step fade-in">
+        <h4>Queue</h4>
+        <p>Add articles to your smart queue. Set scheduling, delays, and publishing preferences.</p>
+      </div>
+      <div class="step fade-in">
+        <h4>Publish</h4>
+        <p>Auto-publish to WordPress and Pinterest. Your content empire runs on autopilot.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-label">Pricing</div>
+    <h2 class="section-title">Simple, Transparent Pricing</h2>
+    <p class="section-sub">Choose the plan that fits your content goals.</p>
+
+    <div class="pricing-toggle">
+      <button class="active" data-period="monthly">Monthly</button>
+      <button data-period="quarterly">3 Months <span class="pricing-save">-15%</span></button>
+      <button data-period="yearly">Yearly <span class="pricing-save">-30%</span></button>
+    </div>
+
+    <div class="pricing-grid">
+      <!-- STARTER -->
+      <div class="price-card fade-in">
+        <div class="price-plan">Starter</div>
+        <div class="price-amount"><span class="currency">$</span><span id="price-starter">14.99</span><span class="period" id="period-starter">/mo</span></div>
+        <div class="price-desc">Perfect for getting started with content discovery.</div>
+        <ul class="price-features">
+          <li>1 Device</li>
+          <li>Facebook Scanner</li>
+          <li>Pinterest Scraper</li>
+          <li class="disabled">Web Scraper</li>
+          <li class="disabled">AI Pipeline</li>
+          <li class="disabled">Queue & Publisher</li>
+        </ul>
+        <button class="price-btn" onclick="handleBuy('starter')">Get Starter →</button>
+      </div>
+
+      <!-- PRO -->
+      <div class="price-card popular fade-in">
+        <div class="price-plan">Pro</div>
+        <div class="price-amount"><span class="currency">$</span><span id="price-pro">24.99</span><span class="period" id="period-pro">/mo</span></div>
+        <div class="price-desc">Full power for serious content creators.</div>
+        <ul class="price-features">
+          <li>2 Devices</li>
+          <li>Facebook Scanner</li>
+          <li>Pinterest Scraper</li>
+          <li>Web Scraper</li>
+          <li>AI Pipeline</li>
+          <li>Queue & Publisher</li>
+        </ul>
+        <button class="price-btn" onclick="handleBuy('pro')">Get Pro →</button>
+      </div>
+
+      <!-- TEAM -->
+      <div class="price-card fade-in">
+        <div class="price-plan">Team</div>
+        <div class="price-amount"><span class="currency">$</span><span id="price-team">49</span><span class="period" id="period-team">/mo</span></div>
+        <div class="price-desc">For teams and agencies scaling content.</div>
+        <ul class="price-features">
+          <li>10 Devices</li>
+          <li>Facebook Scanner</li>
+          <li>Pinterest Scraper</li>
+          <li>Web Scraper</li>
+          <li>AI Pipeline</li>
+          <li>Queue & Publisher</li>
+        </ul>
+        <button class="price-btn" onclick="handleBuy('team')">Get Team →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background: rgba(255,255,255,.01);">
+  <div class="container">
+    <div class="section-label">FAQ</div>
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <p class="section-sub">Got questions? We've got answers.</p>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q">What is ViralScoop?</button>
+        <div class="faq-a">ViralScoop is a Windows desktop application that automates content discovery, AI article generation, and publishing. It scrapes viral posts from Facebook, Pinterest, and the web, generates unique articles using AI, and publishes them to WordPress and Pinterest automatically.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">How do I activate my license?</button>
+        <div class="faq-a">After purchasing, you'll receive a license key. Open ViralScoop, go to Settings → License, enter your key, and click Activate. Your license is bound to your computer and verified online.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Can I use it on multiple computers?</button>
+        <div class="faq-a">Starter allows 1 device, Pro allows 2 devices, and Team allows up to 10 devices. You can deactivate a device from Settings to free up a slot.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">What happens when my license expires?</button>
+        <div class="faq-a">When your license expires, the app will show the activation screen. You can renew with a new key to continue using all features. Your data and settings are preserved.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">What AI providers are supported?</button>
+        <div class="faq-a">ViralScoop supports multiple AI providers including OpenAI, Google Gemini, and other compatible APIs. You bring your own API key for maximum flexibility.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Is there a refund policy?</button>
+        <div class="faq-a">Yes, we offer a 7-day money-back guarantee. If you're not satisfied, contact us within 7 days of purchase for a full refund.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="fade-in" style="padding:100px 24px 60px;text-align:center;position:relative;">
+  <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(168,85,247,.12),transparent 70%);pointer-events:none;"></div>
+  <div class="container" style="max-width:800px;position:relative;">
+    <div class="section-label">Support</div>
+    <h2 class="section-title">Get in Touch</h2>
+    <p style="color:rgba(255,255,255,.45);margin-bottom:48px;max-width:500px;margin-left:auto;margin-right:auto;">Have a question? Need help? We're just an email away.</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:48px;">
+      <a href="mailto:viralscoop.app@outlook.com" class="contact-card" style="text-decoration:none;color:inherit;">
+        <div class="contact-icon" style="background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(59,130,246,.2));">
+          <svg width="24" height="24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,4 12,13 2,4"/></svg>
+        </div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:4px;">Email Us</div>
+        <div style="color:#a855f7;font-size:13px;font-weight:500;">viralscoop.app@outlook.com</div>
+      </a>
+      <div class="contact-card">
+        <div class="contact-icon" style="background:linear-gradient(135deg,rgba(236,72,153,.2),rgba(168,85,247,.2));">
+          <svg width="24" height="24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+        </div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:4px;">Response Time</div>
+        <div style="color:rgba(255,255,255,.45);font-size:13px;">Within 24 hours</div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon" style="background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(16,185,129,.2));">
+          <svg width="24" height="24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        </div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:4px;">License Delivery</div>
+        <div style="color:rgba(255,255,255,.45);font-size:13px;">Sent via email after purchase</div>
+      </div>
+    </div>
+    <a href="mailto:viralscoop.app@outlook.com" class="btn-primary" style="display:inline-flex;align-items:center;gap:10px;padding:14px 36px;font-size:15px;">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="14" height="10" rx="2"/><polyline points="16,4 9,10 2,4"/></svg>
+      Contact Support
+    </a>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to Automate Your Content?</h2>
+  <p>Choose a plan and start scaling your content empire today.</p>
+  <a href="#pricing" class="btn-primary">View Plans →</a>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div style="margin-bottom:16px;"><img src="logo.png" alt="ViralScoop" style="width:40px;height:40px;border-radius:10px;margin:0 auto;"></div>
+  <div class="footer-links">
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="#contact">Contact</a>
+    <a href="mailto:viralscoop.app@outlook.com">Support</a>
+  </div>
+  <p style="margin-top:8px;font-size:13px;color:rgba(255,255,255,.3);">viralscoop.app@outlook.com</p>
+  <p>© 2026 ViralScoop. All rights reserved.</p>
+</footer>
+
+<script>
+// ═══ PRICING TOGGLE ═══
+const prices = {
+  monthly:   { starter: '14.99',  pro: '24.99',  team: '49',  period: '/mo' },
+  quarterly: { starter: '37.99',  pro: '64.99',  team: '129', period: '/3mo' },
+  yearly:    { starter: '119.99', pro: '199.99', team: '399', period: '/yr' },
+};
+
+document.querySelectorAll('.pricing-toggle button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pricing-toggle button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const p = prices[btn.dataset.period];
+    document.getElementById('price-starter').textContent = p.starter;
+    document.getElementById('price-pro').textContent = p.pro;
+    document.getElementById('price-team').textContent = p.team;
+    document.getElementById('period-starter').textContent = p.period;
+    document.getElementById('period-pro').textContent = p.period;
+    document.getElementById('period-team').textContent = p.period;
+  });
+});
+
+// ═══ FAQ ACCORDION ═══
+document.querySelectorAll('.faq-q').forEach(q => {
+  q.addEventListener('click', () => {
+    const item = q.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  });
+});
+
+// ═══ SCROLL ANIMATIONS ═══
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ═══ BUY HANDLER ═══
+const paypalLinks = {
+  starter: {
+    monthly:   'https://www.paypal.com/ncp/payment/2QZF389TQ22UQ',
+    quarterly: 'https://www.paypal.com/ncp/payment/T9WCPR9JDD422',
+    yearly:    'https://www.paypal.com/ncp/payment/SGZS8XMW6E5XC',
+  },
+  pro: {
+    monthly:   'https://www.paypal.com/ncp/payment/3QDHXDRGENR8S',
+    quarterly: 'https://www.paypal.com/ncp/payment/2MTYWLWAGBHL4',
+    yearly:    'https://www.paypal.com/ncp/payment/GQ4RJN8VBEYM6',
+  },
+  team: {
+    monthly:   'https://www.paypal.com/ncp/payment/G5DW98DM8FHEQ',
+    quarterly: 'https://www.paypal.com/ncp/payment/NRF3YP2DGKMF6',
+    yearly:    'https://www.paypal.com/ncp/payment/3CE8GUKE3G57N',
+  },
+};
+
+function handleBuy(plan) {
+  const period = document.querySelector('.pricing-toggle button.active').dataset.period;
+  const link = paypalLinks[plan][period];
+  window.open(link, '_blank');
+}
+
+// ═══ STARFIELD ═══
+(function() {
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+  for (let i = 0; i < 120; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.2 + 0.3,
+      a: Math.random() * 0.6 + 0.1,
+      speed: Math.random() * 0.3 + 0.05,
+      pulse: Math.random() * Math.PI * 2,
+    });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.pulse += 0.015;
+      const alpha = s.a * (0.5 + 0.5 * Math.sin(s.pulse));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,180,255,${alpha})`;
+      ctx.fill();
+      s.y -= s.speed;
+      if (s.y < -5) { s.y = canvas.height + 5; s.x = Math.random() * canvas.width; }
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+
+</body>
+</html>
